@@ -1,0 +1,32 @@
+NULL://ROOT - INSTALL ON IPAD
+
+PUBLISH FROM A COMPUTER
+
+1. Go to https://github.com and sign in.
+2. Create a new PUBLIC repository named null-root.
+3. Open the repository and choose Add file > Upload files.
+4. Upload these items from the PWA package:
+   index.html
+   null-root.html
+   manifest.webmanifest
+   service-worker.js
+   null-root-icon.svg
+   icons folder
+5. Commit the uploaded files.
+6. Open Settings > Pages in the repository.
+7. Under Build and deployment, choose Deploy from a branch.
+8. Select the main branch and /(root), then Save.
+9. Wait a few minutes. The game address will be similar to:
+   https://YOUR-NAME.github.io/null-root/
+
+INSTALL ON IPAD
+
+1. Open the game address in Safari.
+2. Tap the Share button.
+3. Tap Add to Home Screen.
+4. Enable Open as Web App if that option is shown.
+5. Tap Add.
+6. Start NULL://ROOT from its new Home Screen icon.
+
+The save belongs to that installed copy on that iPad. Removing website data
+or deleting the web app may also remove its local save.
