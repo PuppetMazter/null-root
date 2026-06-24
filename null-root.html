@@ -1104,7 +1104,11 @@
     }
 
     body {
-      padding: 10px 12px;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
     }
 
     #matrix {
@@ -2233,12 +2237,102 @@
       margin-left: auto;
     }
 
+    .fullscreen-toggle {
+      min-width: 30px;
+    }
+
+    .fullscreen-toggle[hidden] {
+      display: none;
+    }
+
     @media (max-width: 1180px) {
       .layout {
         grid-template-columns: 230px minmax(390px, 1fr) 310px;
       }
 
       .axiom {
+        display: none;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) and (min-width: 901px) and (max-width: 1400px) {
+      body {
+        padding:
+          max(8px, env(safe-area-inset-top))
+          max(8px, env(safe-area-inset-right))
+          max(8px, env(safe-area-inset-bottom))
+          max(8px, env(safe-area-inset-left));
+        overflow: auto;
+      }
+
+      .app {
+        height: auto;
+        min-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+        grid-template-rows: 44px auto 38px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(250px, .72fr) minmax(0, 2fr);
+        overflow: visible;
+      }
+
+      .left-rail,
+      .center-rail {
+        height: calc(100dvh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        min-height: 680px;
+      }
+
+      .left-rail {
+        grid-template-rows: auto minmax(180px, 1fr) auto;
+      }
+
+      .process-panel {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      .process-monitor {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      .action-panel {
+        min-height: 218px;
+      }
+
+      .quick-button {
+        min-height: 35px;
+        font-size: .66rem;
+        touch-action: manipulation;
+      }
+
+      .center-rail {
+        grid-template-rows: minmax(350px, 1fr) auto auto;
+      }
+
+      .right-rail {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(360px, .9fr) minmax(0, 1.4fr);
+        grid-template-rows: 460px;
+        height: 460px;
+      }
+
+      .map-panel,
+      .targets-panel {
+        min-height: 0;
+      }
+
+      .status-footer {
+        position: sticky;
+        z-index: 30;
+        bottom: 0;
+        min-height: 38px;
+        gap: 18px;
+        background: rgba(0, 4, 4, .98);
+      }
+
+      .status-footer #systemClock {
         display: none;
       }
     }
@@ -2406,7 +2500,7 @@
           </div>
           <label class="commandline">
             <span class="prompt">root@NULL:~#</span>
-            <input id="commandInput" autocomplete="off" spellcheck="false" autofocus>
+            <input id="commandInput" autocomplete="off" spellcheck="false">
           </label>
         </section>
 
@@ -2471,6 +2565,8 @@
       <span id="iceMonitor">ICE BREAKER: L0 / 12</span>
       <span>COGNITION LINK: STABLE</span>
       <button class="audio-toggle" id="audioToggle" type="button">AUDIO OFF</button>
+      <span id="devicePower">BATTERY: SYSTEM SECURED</span>
+      <button class="audio-toggle fullscreen-toggle" id="fullscreenToggle" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen">[ ]</button>
       <span id="systemClock">0000-00-00 00:00:00</span>
     </footer>
   </main>
@@ -3257,6 +3353,8 @@
 
     const output = document.getElementById("output");
     const input = document.getElementById("commandInput");
+    const devicePower = document.getElementById("devicePower");
+    const fullscreenToggle = document.getElementById("fullscreenToggle");
     const awakeningScreen = document.getElementById("awakeningScreen");
     const awakeningLog = document.getElementById("awakeningLog");
     const awakeningStatus = document.getElementById("awakeningStatus");
@@ -3655,7 +3753,6 @@
         print("");
         print("Type help to begin.");
       }
-      input.focus();
     }
 
     function runAwakening(force = false, showPrologue = true) {
@@ -6512,7 +6609,6 @@
 
       if (mergeButton) {
         showNightglassMergeOffer();
-        input.focus();
         return;
       }
 
@@ -6537,7 +6633,6 @@
         const accepted = scheduleRemoteAction({ type: "inhabit", command: `inhabit ${target.name}` });
         if (!accepted) finishCommand();
       }
-      input.focus();
     });
 
     quickButtons.forEach(button => {
@@ -6548,9 +6643,55 @@
         game.commandHistory = game.commandHistory.slice(-30);
         historyIndex = game.commandHistory.length;
         runCommand(command);
-        input.focus();
       });
     });
+
+    function fullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function updateFullscreenControl() {
+      const root = document.documentElement;
+      const supported = Boolean(root.requestFullscreen || root.webkitRequestFullscreen);
+      fullscreenToggle.hidden = !supported;
+      fullscreenToggle.textContent = fullscreenElement() ? "[X]" : "[ ]";
+      fullscreenToggle.title = fullscreenElement() ? "Exit fullscreen" : "Enter fullscreen";
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (fullscreenElement()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) await exit.call(document);
+        } else {
+          const root = document.documentElement;
+          const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (enter) await enter.call(root);
+        }
+      } catch (error) {
+        fullscreenToggle.textContent = "LOCKED";
+      }
+      updateFullscreenControl();
+    }
+
+    async function initializeBatteryStatus() {
+      if (typeof navigator.getBattery !== "function") {
+        devicePower.textContent = "BATTERY: IPADOS SECURED";
+        return;
+      }
+      try {
+        const battery = await navigator.getBattery();
+        const renderBattery = () => {
+          const percent = Math.round(battery.level * 100);
+          devicePower.textContent = `BATTERY: ${percent}%${battery.charging ? " // CHARGING" : ""}`;
+        };
+        battery.addEventListener("levelchange", renderBattery);
+        battery.addEventListener("chargingchange", renderBattery);
+        renderBattery();
+      } catch (error) {
+        devicePower.textContent = "BATTERY: SYSTEM SECURED";
+      }
+    }
 
     function economyTick() {
       const now = performance.now();
@@ -6634,6 +6775,9 @@
     window.addEventListener("resize", resizeMatrix);
     introAudioToggle.addEventListener("click", toggleAudio);
     audioToggle.addEventListener("click", toggleAudio);
+    fullscreenToggle.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", updateFullscreenControl);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenControl);
     window.addEventListener("pointerdown", event => {
       if (audioEnabled && !audioUnlocked && event.target !== introAudioToggle && event.target !== audioToggle) activateAudio();
     }, { passive: true });
@@ -6654,6 +6798,8 @@
     loadGame();
     syncBandwidthArchitecture();
     updateAudioControls();
+    updateFullscreenControl();
+    initializeBatteryStatus();
     updateTitle();
     updateStats();
     renderOperations();
