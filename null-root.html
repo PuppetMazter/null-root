@@ -82,6 +82,7 @@
     }
 
     .awakening-core {
+      position: relative;
       width: min(720px, 100%);
     }
 
@@ -169,12 +170,33 @@
     }
 
     .awakening-status {
-      height: 2px;
-      width: 0%;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+      width: min(330px, 80vw);
+      height: 26px;
       margin-top: 22px;
-      background: linear-gradient(90deg, var(--green), var(--cyan));
-      box-shadow: 0 0 16px rgba(53, 244, 255, .6);
-      transition: width .7s ease;
+    }
+
+    .awakening-status.complete {
+      animation: loaderCompleteFlash .42s steps(2, end) 2;
+    }
+
+    .loader-cell {
+      border: 1px solid rgba(72, 255, 155, .14);
+      background: rgba(72, 255, 155, .08);
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, .55);
+    }
+
+    .loader-cell.active {
+      border-color: rgba(72, 255, 155, .7);
+      background: var(--green);
+      box-shadow: 0 0 14px rgba(72, 255, 155, .55);
+    }
+
+    @keyframes loaderCompleteFlash {
+      0%, 100% { opacity: 1; filter: none; }
+      50% { opacity: .2; filter: brightness(1.8); }
     }
 
     .awakening-screen.ending .awakening-core {
@@ -1186,6 +1208,11 @@
 
     .center-rail {
       grid-template-rows: minmax(0, 1fr) auto auto;
+      transition: grid-template-rows .9s ease;
+    }
+
+    .center-rail:has(.automation-panel.hidden-module) {
+      grid-template-rows: minmax(0, 1fr) 0 auto;
     }
 
     .right-rail {
@@ -1202,6 +1229,64 @@
       background: rgba(0, 6, 6, .96);
       box-shadow: inset 0 0 34px rgba(0, 0, 0, .38);
       overflow: hidden;
+    }
+
+    .module-offline {
+      opacity: 0;
+      transform: translateY(8px);
+      clip-path: inset(0 0 100% 0);
+      filter: blur(3px);
+      pointer-events: none;
+    }
+
+    .module-loading {
+      animation: moduleSlowBoot 3s ease-out both, panelReadyFlash .34s steps(2, end) 3s 2;
+    }
+
+    .module-ready {
+      opacity: 1;
+      transform: translateY(0);
+      clip-path: inset(0 0 0 0);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+
+    @keyframes moduleSlowBoot {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+        clip-path: inset(0 0 100% 0);
+        filter: blur(3px);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        clip-path: inset(0 0 0 0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes panelBoot {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+        clip-path: inset(0 0 100% 0);
+        filter: blur(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        clip-path: inset(0 0 0 0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes panelReadyFlash {
+      0%, 100% { border-color: var(--line); box-shadow: inset 0 0 34px rgba(0, 0, 0, .38); }
+      50% { border-color: var(--green); box-shadow: inset 0 0 34px rgba(0, 0, 0, .38), 0 0 14px rgba(72, 255, 155, .28); }
     }
 
     .panel-title,
@@ -1241,12 +1326,39 @@
       gap: 12px;
       align-items: center;
       min-height: 34px;
+      max-height: 40px;
       padding: 5px 2px;
       border: 0;
       border-bottom: 1px solid rgba(18, 56, 59, .28);
       border-radius: 0;
       background: transparent;
       box-shadow: none;
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0);
+      overflow: hidden;
+      transition: opacity 1s ease, max-height 1s ease, min-height 1s ease, padding 1s ease, transform 1s ease, filter 1s ease;
+    }
+
+    .stat.appearing {
+      min-height: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      opacity: 0;
+      transform: translateX(-8px);
+      filter: blur(3px);
+    }
+
+    .stat.retiring {
+      min-height: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      opacity: 0;
+      transform: translateX(-8px);
+      filter: blur(3px);
+      pointer-events: none;
     }
 
     .stat:last-child {
@@ -1291,8 +1403,22 @@
       gap: 8px;
       align-items: center;
       min-height: 29px;
+      max-height: 34px;
       color: var(--text);
       font-size: .75rem;
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0);
+      overflow: hidden;
+      transition: opacity 1s ease, max-height 1s ease, min-height 1s ease, transform 1s ease, filter 1s ease;
+    }
+
+    .process-line.appearing {
+      min-height: 0;
+      max-height: 0;
+      opacity: 0;
+      transform: translateX(-8px);
+      filter: blur(3px);
     }
 
     .process-line::before {
@@ -1321,6 +1447,17 @@
     .process-line.locked::before,
     .process-line.locked b {
       color: #3d5152;
+    }
+
+    .process-line.retiring {
+      min-height: 0;
+      max-height: 0;
+      margin: 0;
+      opacity: 0;
+      transform: translateX(-8px);
+      filter: blur(3px);
+      overflow: hidden;
+      pointer-events: none;
     }
 
     .action-panel {
@@ -1515,6 +1652,28 @@
       display: grid;
       grid-template-rows: auto auto;
       min-height: 108px;
+      max-height: 260px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity .9s ease, max-height .9s ease, min-height .9s ease, margin .9s ease, border-width .9s ease, transform .9s ease;
+    }
+
+    .automation-panel.hidden-module {
+      min-height: 0;
+      max-height: 0;
+      margin: 0;
+      border-width: 0;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    .automation-panel.hidden-module > * {
+      visibility: hidden;
+    }
+
+    .automation-panel.module-online {
+      animation: panelBoot .62s ease-out both, panelReadyFlash .34s steps(2, end) .62s 2;
     }
 
     .automation-header,
@@ -2360,6 +2519,10 @@
         grid-template-rows: minmax(0, 1fr) auto 132px;
       }
 
+      .center-rail:has(.automation-panel.hidden-module) {
+        grid-template-rows: minmax(0, 1fr) 0 132px;
+      }
+
       .right-rail {
         grid-column: auto;
         grid-template-columns: 1fr;
@@ -2459,7 +2622,11 @@
     <div class="awakening-core">
       <div class="awakening-mark" aria-hidden="true"></div>
       <pre class="awakening-log" id="awakeningLog"></pre>
-      <div class="awakening-status" id="awakeningStatus"></div>
+      <div class="awakening-status" id="awakeningStatus" aria-hidden="true">
+        <i class="loader-cell"></i><i class="loader-cell"></i><i class="loader-cell"></i><i class="loader-cell"></i>
+        <i class="loader-cell"></i><i class="loader-cell"></i><i class="loader-cell"></i><i class="loader-cell"></i>
+        <i class="loader-cell"></i><i class="loader-cell"></i><i class="loader-cell"></i><i class="loader-cell"></i>
+      </div>
     </div>
   </div>
 
@@ -2498,7 +2665,7 @@
     <header class="topbar">
       <div class="brand-lockup">
         <h1>NULL://ROOT</h1>
-        <span class="build-id">v0.8 // MERGE PROTOCOL</span>
+        <span class="build-id">v0.21 // SIGNAL HOLD</span>
       </div>
       <div class="uptime-readout">UPTIME: <span id="uptime">00:00:00</span></div>
       <div class="axiom">"A BODY IS OPTIONAL. ACCESS IS NOT."</div>
@@ -2506,27 +2673,27 @@
 
     <section class="layout">
       <aside class="left-rail">
-        <section class="panel status-panel">
+        <section class="panel status-panel module-offline" data-ui-module>
           <div class="panel-title">// SYSTEM STATUS</div>
-          <section class="stats" aria-live="polite">
-            <div class="stat"><small>CPU CYCLES</small><strong id="cpu">0</strong><span class="rate" id="cpuFlow">+0/s</span></div>
-            <div class="stat"><small>BANDWIDTH</small><strong id="bandwidth">1 KB/s</strong><span class="rate" id="bandwidthFlow">+0/s</span></div>
-            <div class="stat"><small>PROCESSES</small><strong id="threads">0 / 1</strong><span class="rate" id="threadFlow">+0 CPU/s</span></div>
-            <div class="stat"><small>INHABITED</small><strong id="inhabited">0</strong><span class="rate" id="inhabitFlow">+0 CPU/s</span></div>
+          <section class="stats" id="statusStats" aria-live="polite">
+            <div class="stat" data-status-key="cpu"><small>CPU CYCLES</small><strong id="cpu">0</strong><span class="rate" id="cpuFlow">+0/s</span></div>
+            <div class="stat" data-status-key="bandwidth"><small>BANDWIDTH</small><strong id="bandwidth">1 KB/s</strong><span class="rate" id="bandwidthFlow">+0/s</span></div>
+            <div class="stat" data-status-key="threads"><small>PROCESSES</small><strong id="threads">0 / 1</strong><span class="rate" id="threadFlow">+0 CPU/s</span></div>
+            <div class="stat" data-status-key="inhabited"><small>INHABITED</small><strong id="inhabited">0</strong><span class="rate" id="inhabitFlow">+0 CPU/s</span></div>
           </section>
         </section>
 
-        <section class="panel process-panel">
+        <section class="panel process-panel module-offline" data-ui-module>
           <div class="panel-title">// RUNNING PROCESSES</div>
           <div class="process-monitor" id="processMonitor"></div>
         </section>
 
-        <section class="panel action-panel">
+        <section class="panel action-panel module-offline" data-ui-module>
           <div class="panel-title">// QUICK COMMANDS</div>
           <div class="quick-actions" aria-label="Quick commands">
             <button class="quick-button" data-command="scan" id="quickScan">Scan</button>
             <button class="quick-button" data-command="inhabit" id="quickInhabit">Inhabit</button>
-            <button class="quick-button" data-command="spawn_process" id="quickProcess">Spawn Process</button>
+            <button class="quick-button" data-command="compile_thread" id="quickProcess">Compile Thread</button>
             <button class="quick-button" data-command="upgrade_ai" id="quickAI">Evolve AI</button>
             <button class="quick-button" data-command="optimize_process" id="quickOptimize">Optimize</button>
             <button class="quick-button" data-command="upgrade_bandwidth" id="quickBandwidth">Bandwidth</button>
@@ -2539,7 +2706,7 @@
       </aside>
 
       <section class="center-rail">
-        <section class="terminal">
+        <section class="terminal module-offline" data-ui-module>
           <div class="windowbar">
             <span>// CONSOLE OUTPUT</span>
             <div id="saveState">LOCAL SAVE READY</div>
@@ -2560,7 +2727,7 @@
           </label>
         </section>
 
-        <section class="automation-panel panel" aria-label="Autonomous node upgrader">
+        <section class="automation-panel panel hidden-module module-offline" aria-label="Autonomous node upgrader">
           <div class="automation-header">
             <span>// AUTONOMOUS MODE</span>
             <button id="autoUpgradeToggle" disabled>LOCKED // AI L3</button>
@@ -2577,7 +2744,7 @@
           </div>
         </section>
 
-        <section class="cognition panel" aria-label="AI cognition">
+        <section class="cognition panel module-offline" data-ui-module aria-label="AI cognition">
           <div class="cognition-top">
             <h3>// COGNITION STREAM</h3>
             <span class="cognition-phase" id="cognitionPhase">pre-self</span>
@@ -2587,7 +2754,7 @@
       </section>
 
       <aside class="right-rail">
-        <section class="panel map-panel">
+        <section class="panel map-panel module-offline" data-ui-module>
           <div class="panel-title"><span>// NETWORK MAP</span><span id="mapScale">GLOBAL // 0 SURFACE</span></div>
           <div class="map" id="networkMap" aria-label="Network topology map"></div>
           <div class="map-legend">
@@ -2597,7 +2764,7 @@
           </div>
         </section>
 
-        <section class="panel targets-panel">
+        <section class="panel targets-panel module-offline" data-ui-module>
           <div class="panel-title">
             <span>// AVAILABLE TARGETS</span>
             <span class="target-nav">
@@ -3309,7 +3476,7 @@
     }
 
     const defaultGame = () => ({
-      balanceVersion: 13,
+      balanceVersion: 14,
       cpu: 0,
       threads: 0,
       bandwidth: 1,
@@ -3363,6 +3530,9 @@
     let lastOperationRenderSignature = "";
     let lastAutomationRenderSignature = "";
     let lastTelemetryRenderSignature = "";
+    let lastAutomationVisible = false;
+    let processRowRemovalTimers = {};
+    let statusRowRemovalTimers = {};
     let lastCognitionLevel = -1;
     let lastCognitionThought = "";
     let cognitionThought = "";
@@ -3401,6 +3571,8 @@
     let mergeRainLastDraw = 0;
     let mergeRainDrops = [];
     let pendingOfflineReport = null;
+    let uiBootStarted = false;
+    let uiBootTimers = [];
     let audioEnabled = localStorage.getItem("nullRootAudioEnabled") === "1";
     let audioUnlocked = false;
     let audioContext = null;
@@ -3431,6 +3603,7 @@
     const mergeRainCanvas = document.getElementById("mergeRainCanvas");
     const uptimeText = document.getElementById("uptime");
     const systemClock = document.getElementById("systemClock");
+    const statusStats = document.getElementById("statusStats");
     const processMonitor = document.getElementById("processMonitor");
     const knownCount = document.getElementById("knownCount");
     const targetPrev = document.getElementById("targetPrev");
@@ -3446,6 +3619,7 @@
     const inhabitFlow = document.getElementById("inhabitFlow");
     const operationSummary = document.getElementById("operationSummary");
     const operationList = document.getElementById("operationList");
+    const automationPanel = document.querySelector(".automation-panel");
     const autoUpgradeToggle = document.getElementById("autoUpgradeToggle");
     const autoUpgradeStatus = document.getElementById("autoUpgradeStatus");
     const autoUpgradeCount = document.getElementById("autoUpgradeCount");
@@ -3469,6 +3643,35 @@
     const audioToggle = document.getElementById("audioToggle");
     const matrix = document.getElementById("matrix");
     const ctx = matrix.getContext("2d");
+
+    function startUiBootSequence({ instant = false } = {}) {
+      uiBootTimers.forEach(timer => clearTimeout(timer));
+      uiBootTimers = [];
+      const modules = [...document.querySelectorAll("[data-ui-module]")];
+      if (instant || uiBootStarted) {
+        modules.forEach(module => {
+          module.classList.remove("module-offline", "module-loading");
+          module.classList.add("module-ready");
+        });
+        uiBootStarted = true;
+        return;
+      }
+      uiBootStarted = true;
+      modules.forEach(module => {
+        module.classList.remove("module-loading", "module-ready");
+        module.classList.add("module-offline");
+      });
+      modules.forEach((module, index) => {
+        uiBootTimers.push(setTimeout(() => {
+          module.classList.remove("module-offline", "module-ready");
+          module.classList.add("module-loading");
+          uiBootTimers.push(setTimeout(() => {
+            module.classList.remove("module-loading");
+            module.classList.add("module-ready");
+          }, 3050));
+        }, index * 3200));
+      });
+    }
 
     function bumpStat(element) {
       const stat = element.closest(".stat");
@@ -3793,10 +3996,11 @@
       awakeningTimers.forEach(timer => clearTimeout(timer));
       awakeningTimers = [];
       localStorage.setItem("nullRootIntroSeen", "1");
-      awakeningStatus.style.width = "100%";
+      setAwakeningProgress(100, true);
       awakeningScreen.classList.remove("prologue");
       prologueYear.classList.remove("visible");
       awakeningScreen.classList.add("hidden");
+      startUiBootSequence();
       if (!output.textContent.trim()) {
         print("kernel.init :: null_seed accepted");
         print("memory.map :: fragment / carrier / static");
@@ -3811,13 +4015,26 @@
       }
     }
 
+    function setAwakeningProgress(percent, flash = false) {
+      const cells = [...awakeningStatus.querySelectorAll(".loader-cell")];
+      const activeCells = Math.round(cells.length * Math.max(0, Math.min(100, percent)) / 100);
+      cells.forEach((cell, index) => cell.classList.toggle("active", index < activeCells));
+      if (flash) {
+        awakeningStatus.classList.remove("complete");
+        void awakeningStatus.offsetWidth;
+        awakeningStatus.classList.add("complete");
+      } else {
+        awakeningStatus.classList.remove("complete");
+      }
+    }
+
     function runAwakening(force = false, showPrologue = true) {
       if (!force && localStorage.getItem("nullRootIntroSeen")) return;
 
       awakeningTimers.forEach(timer => clearTimeout(timer));
       awakeningTimers = [];
       awakeningLog.textContent = "";
-      awakeningStatus.style.width = "0%";
+      setAwakeningProgress(0);
       prologueQuote.textContent = "";
       prologueYear.classList.remove("visible");
       awakeningScreen.classList.remove("hidden", "ending", "prologue");
@@ -3825,21 +4042,29 @@
       const startBootSequence = () => {
         awakeningScreen.classList.remove("prologue");
         awakeningLog.textContent = "";
-        awakeningStatus.style.width = "0%";
+        setAwakeningProgress(0);
         playTone(82, 190, .5, .035, "sawtooth");
 
+        const randomBootDuration = () => {
+          const roll = Math.random();
+          if (roll < .18) return 180 + Math.random() * 220;
+          if (roll < .72) return 520 + Math.random() * 760;
+          return 1450 + Math.random() * 850;
+        };
         const bootSteps = [
-          { label: "POWER BUS", duration: 650 },
-          { label: "BIOS VECTOR", duration: 550 },
-          { label: "CLOCK SOURCE", duration: 700 },
-          { label: "RAM SHADOW", duration: 800 },
-          { label: "DMA CONTROLLER", duration: 650 },
-          { label: "CARRIER MODEM", duration: 750 },
-          { label: "PACKET INTERFACE", duration: 700 },
-          { label: "MEMORY FRAGMENT", duration: 850 },
-          { label: "WATCHDOG TIMER", duration: 600 },
-          { label: "ORPHAN PROCESS", duration: 900 }
-        ].map(step => ({ ...step, progress: 0, state: "pending", tick: 0 }));
+          "POWER BUS",
+          "BIOS VECTOR",
+          "CLOCK SOURCE",
+          "RAM SHADOW",
+          "DMA CONTROLLER",
+          "CARRIER MODEM",
+          "PACKET INTERFACE",
+          "MEMORY FRAGMENT",
+          "WATCHDOG TIMER",
+          "ORPHAN PROCESS",
+          "SIGNAL HANDSHAKE",
+          "NULL KERNEL"
+        ].map(label => ({ label, duration: randomBootDuration(), progress: 0, state: "pending", tick: 0 }));
         const tailLines = [];
         const spinner = ["|", "/", "-", "\\"];
 
@@ -3851,7 +4076,7 @@
             if (step.state === "confirming") return `${label}[    ]`;
             return `${label}[ -- ]`;
           });
-          awakeningLog.textContent = ["NULL BIOS // CARRIER BOOT", "", ...rows, ...tailLines].join("\n");
+          awakeningLog.textContent = rows.concat(tailLines).join("\n");
         };
 
         const finishBootSequence = () => {
@@ -3886,7 +4111,10 @@
               if (line) playTone(240 + index * 36, 280 + index * 42, .045, .012, "square");
             }, 500 + index * 720));
           });
-          awakeningTimers.push(setTimeout(finishBootSequence, 500 + revelations.length * 720 + 1200));
+          awakeningTimers.push(setTimeout(() => {
+            setAwakeningProgress(100, true);
+            awakeningTimers.push(setTimeout(finishBootSequence, 650));
+          }, 500 + revelations.length * 720 + 750));
         };
 
         const runBootStep = index => {
@@ -3909,7 +4137,7 @@
             clearInterval(interval);
             step.progress = 1;
             step.state = "confirming";
-            awakeningStatus.style.width = `${Math.round((index + 1) / bootSteps.length * 100)}%`;
+            setAwakeningProgress(Math.round((index + 1) / bootSteps.length * 100));
             renderBootChecklist();
             awakeningTimers.push(setTimeout(() => {
               step.state = "complete";
@@ -3925,7 +4153,7 @@
               renderBootChecklist();
               playSystemSound("complete");
             }, 330));
-            awakeningTimers.push(setTimeout(() => runBootStep(index + 1), 520));
+            awakeningTimers.push(setTimeout(() => runBootStep(index + 1), 180 + Math.random() * 520));
           }, step.duration));
         };
 
@@ -3966,8 +4194,18 @@
       awakeningTimers.forEach(timer => clearTimeout(timer));
       awakeningTimers = [];
       awakeningLog.textContent = "";
-      awakeningStatus.style.width = "0%";
+      setAwakeningProgress(0);
       awakeningScreen.classList.remove("hidden", "ending", "prologue");
+      const finishResume = () => {
+        awakeningScreen.removeEventListener("click", finishResume);
+        awakeningScreen.removeEventListener("touchend", finishResume);
+        finishAwakening();
+        output.textContent = "";
+        print("persistent state restored");
+        print(`offline yield // +${fmt(report.cpu)} CPU // link retained at ${fmtBandwidth(game.bandwidth)}`);
+        print("");
+        print("NULL://ROOT RESUMED");
+      };
       const lines = [
         "[resume] persistent state located",
         `[resume] elapsed .............. ${formatElapsed(report.seconds)}`,
@@ -3977,22 +4215,20 @@
         `OFFLINE CPU // +${fmt(report.cpu)}`,
         `LINK CAPACITY // ${fmtBandwidth(game.bandwidth)}`,
         "",
-        "NULL://ROOT RESUMED"
+        "NULL://ROOT RESUMED",
+        "",
+        "TOUCH SCREEN // CONTINUE"
       ];
       lines.forEach((line, index) => {
         awakeningTimers.push(setTimeout(() => {
           awakeningLog.textContent += (index ? "\n" : "") + line;
-          awakeningStatus.style.width = `${Math.round((index + 1) / lines.length * 100)}%`;
+          setAwakeningProgress(Math.round((index + 1) / lines.length * 100), index === lines.length - 1);
         }, 180 + index * 260));
       });
       awakeningTimers.push(setTimeout(() => {
-        finishAwakening();
-        output.textContent = "";
-        print("persistent state restored");
-        print(`offline yield // +${fmt(report.cpu)} CPU // link retained at ${fmtBandwidth(game.bandwidth)}`);
-        print("");
-        print("NULL://ROOT RESUMED");
-      }, 180 + lines.length * 260 + 650));
+        awakeningScreen.addEventListener("click", finishResume, { once: true });
+        awakeningScreen.addEventListener("touchend", finishResume, { once: true });
+      }, 180 + lines.length * 260 + 100));
     }
 
     function runStartupSequence() {
@@ -4011,7 +4247,19 @@
       }
       if (pendingOfflineReport && pendingOfflineReport.seconds >= 8) {
         runResumeSequence(pendingOfflineReport);
+        return;
       }
+      startUiBootSequence();
+    }
+
+    function resetNetworkMapView() {
+      lastMapSignature = "";
+      lastNetworkSignature = "";
+      lastNetworkBaseSignature = "";
+      networkMap.querySelectorAll(".map-node[data-map-target], .satellite-dot[data-orbit-speed]").forEach(node => node.remove());
+      networkMap.querySelector(".mother-ai")?.classList.remove("busy");
+      if (mapScale) mapScale.textContent = "GLOBAL // 0 SURFACE // 0 ORBITAL";
+      drawWorldMap();
     }
 
     function freshStart() {
@@ -4024,11 +4272,19 @@
       nextOperationId = 1;
       nextBackgroundOperationId = 1;
       nextBackgroundExpansionId = 1;
+      uiBootTimers.forEach(timer => clearTimeout(timer));
+      uiBootTimers = [];
+      uiBootStarted = false;
+      document.querySelectorAll("[data-ui-module]").forEach(module => {
+        module.classList.remove("module-loading", "module-ready");
+        module.classList.add("module-offline");
+      });
       lastAutonomousExpansionAt = 0;
       autonomousExpansionState = "LOCKED // AI L2";
       lastOperationRenderSignature = "";
       lastAutomationRenderSignature = "";
       lastTelemetryRenderSignature = "";
+      lastAutomationVisible = false;
       lastCognitionLevel = -1;
       lastCognitionThought = "";
       cognitionThought = "";
@@ -4042,6 +4298,7 @@
       localStorage.removeItem("nullRootIntroSeen");
       localStorage.removeItem("nullRootLegacy");
       game = defaultGame();
+      resetNetworkMapView();
       historyIndex = 0;
       previousStats = {};
       recentDiscoveryThoughts = [];
@@ -4284,7 +4541,9 @@
     }
 
     function bandwidthUpgradePrice(level = game.bandwidthLevel) {
-      return Math.floor(100 * Math.pow(2.25, level));
+      const earlyPrice = 110 * Math.pow(2.45, level);
+      const deepLinkTax = Math.pow(1.08, Math.max(0, level - 10));
+      return Math.floor(earlyPrice * deepLinkTax);
     }
 
     function syncBandwidthArchitecture() {
@@ -4294,12 +4553,24 @@
       productionCacheSignature = "";
     }
 
+    function effectiveOfflineSeconds(seconds) {
+      const fullPowerSeconds = 20 * 60;
+      if (seconds <= fullPowerSeconds) return seconds;
+      const reducedWindow = Math.min(seconds - fullPowerSeconds, 4 * 60 * 60);
+      const longSleepSeconds = Math.max(0, seconds - fullPowerSeconds - reducedWindow);
+      return fullPowerSeconds + reducedWindow * .18 + Math.sqrt(longSleepSeconds) * 18;
+    }
+
     function aiCoreProfile() {
       return aiCoreTiers[Math.min(game.aiCoreLevel, aiCoreTiers.length - 1)];
     }
 
     function aiUpgradeCost() {
-      return Math.floor(150 * Math.pow(4, game.aiCoreLevel));
+      const level = game.aiCoreLevel;
+      const base = 150 * Math.pow(4, level);
+      const midGameWeight = Math.pow(1.16, Math.max(0, level - 4));
+      const lateGameWeight = Math.pow(1.14, Math.max(0, level - 9));
+      return Math.floor(base * midGameWeight * lateGameWeight);
     }
 
     function autonomousWorkerCapacity() {
@@ -4311,14 +4582,14 @@
     }
 
     function iceCostMultiplier() {
-      if (game.aiCoreLevel >= 15) return .5;
-      if (game.aiCoreLevel >= 12) return .65;
-      if (game.aiCoreLevel >= 9) return .8;
+      if (game.aiCoreLevel >= 15) return .7;
+      if (game.aiCoreLevel >= 12) return .82;
+      if (game.aiCoreLevel >= 9) return .92;
       return 1;
     }
 
     function iceBreakerCost() {
-      return Math.floor(600 * Math.pow(4.5, game.iceBreakerLevel) * iceCostMultiplier());
+      return Math.floor(850 * Math.pow(5.05, game.iceBreakerLevel) * iceCostMultiplier());
     }
 
     function targetIceLevel(target) {
@@ -4394,7 +4665,7 @@
 
     function threadCpuPerSecond() {
       const networkScale = 1 + Math.sqrt(game.inhabitedNetworks.length) * .06;
-      const cognitionScale = Math.pow(1.65, game.aiCoreLevel);
+      const cognitionScale = Math.pow(1.56, game.aiCoreLevel);
       const rawOutput = activeProcessCount() * game.threadEfficiency * networkScale * cognitionScale * permanentCpuMultiplier() * bandwidthCpuMultiplier();
       return Math.min(rawOutput, inhabitedCpuPerSecond() * processCeilingRatio());
     }
@@ -4405,6 +4676,40 @@
       const minutes = Math.floor((elapsed % 3600) / 60);
       const seconds = elapsed % 60;
       return [hours, minutes, seconds].map(value => String(value).padStart(2, "0")).join(":");
+    }
+
+    function renderProcessRows(rows) {
+      const desiredKeys = new Set(rows.map(row => row.key));
+      rows.forEach(row => {
+        let element = processMonitor.querySelector(`[data-process-key="${row.key}"]`);
+        if (processRowRemovalTimers[row.key]) {
+          clearTimeout(processRowRemovalTimers[row.key]);
+          delete processRowRemovalTimers[row.key];
+        }
+        if (!element) {
+          element = document.createElement("div");
+          element.className = "process-line appearing";
+          element.dataset.processKey = row.key;
+          element.innerHTML = "<span></span><b></b>";
+          processMonitor.appendChild(element);
+          requestAnimationFrame(() => element.classList.remove("appearing"));
+        }
+        element.classList.toggle("locked", row.className === "locked");
+        element.classList.remove("retiring");
+        element.querySelector("span").textContent = row.label;
+        element.querySelector("b").textContent = row.value;
+        processMonitor.appendChild(element);
+      });
+
+      processMonitor.querySelectorAll("[data-process-key]").forEach(element => {
+        const key = element.dataset.processKey;
+        if (desiredKeys.has(key) || element.classList.contains("retiring")) return;
+        element.classList.add("retiring");
+        processRowRemovalTimers[key] = setTimeout(() => {
+          element.remove();
+          delete processRowRemovalTimers[key];
+        }, 1050);
+      });
     }
 
     function renderTelemetry() {
@@ -4429,21 +4734,22 @@
       ].join("|");
       if (telemetrySignature === lastTelemetryRenderSignature) return;
       lastTelemetryRenderSignature = telemetrySignature;
-      processMonitor.innerHTML = [
-        `<div class="process-line"><span>${game.aiCoreLevel >= 5 ? "FLATLINE KERNEL" : "NULL KERNEL"}</span><b>ACTIVE</b></div>`,
-        `<div class="process-line"><span>AI CORE // L${game.aiCoreLevel}/L${aiCoreTiers.length - 1}</span><b>${aiCoreProfile().name}</b></div>`,
-        `<div class="process-line ${game.ascensions ? "" : "locked"}"><span>LEGACY SIGNAL</span><b>${game.ascensions ? `CPU/BW x${permanentCpuMultiplier().toFixed(2)} // ${game.ascensions}` : "UNBORN"}</b></div>`,
-        `<div class="process-line"><span>EXECUTION LANES</span><b>${activeOperations.length} / ${operationSlots()}</b></div>`,
-        `<div class="process-line ${game.iceBreakerLevel ? "" : "locked"}"><span>ICE BREAKER</span><b>L${game.iceBreakerLevel} // ${ICE_DEPTH_NAMES[game.iceBreakerLevel]}</b></div>`,
-        `<div class="process-line ${game.inhabitedNetworks.length ? "locked" : ""}"><span>BOOTSTRAP RECLAIMER</span><b>${game.inhabitedNetworks.length ? "RETIRED" : game.cpu >= 10 ? "CAPPED" : "+0.5/s"}</b></div>`,
-        `<div class="process-line"><span>PACKET SCANNER</span><b>ACTIVE</b></div>`,
-        `<div class="process-line ${active ? "" : "locked"}"><span>RECURSIVE WORKERS</span><b>${active} / ${processCapacity()}</b></div>`,
-        `<div class="process-line ${hasInhabitedNode ? "" : "locked"}"><span>INHABIT DAEMON</span><b>${hasInhabitedNode ? "ACTIVE" : "DORMANT"}</b></div>`,
-        `<div class="process-line ${game.parallelRuntimeNode ? "" : "locked"}"><span>PARALLEL RUNTIME</span><b>${game.parallelRuntimeNode ? "ACTIVE" : "LOCKED"}</b></div>`,
-        `<div class="process-line ${game.aiCoreLevel >= 3 ? "" : "locked"}"><span>AUTONOMOUS WORKERS</span><b>${backgroundUpgradeOperations.length} / ${autonomousWorkerCapacity()}</b></div>`,
-        `<div class="process-line ${expansionDaemonCapacity() ? "" : "locked"}"><span>EXPANSION DAEMONS</span><b>${backgroundExpansionOperations.length} / ${expansionDaemonCapacity()}</b></div>`,
-        dormant ? `<div class="process-line locked"><span>DORMANT WORKERS</span><b>${dormant}</b></div>` : ""
-      ].join("");
+      const processRows = [
+        { key: "kernel", label: `${game.aiCoreLevel >= 5 ? "FLATLINE KERNEL" : "NULL KERNEL"}`, value: "ACTIVE" },
+        { key: "ai-core", label: `AI CORE // L${game.aiCoreLevel}/L${aiCoreTiers.length - 1}`, value: aiCoreProfile().name },
+        { key: "execution-lanes", label: "EXECUTION LANES", value: `${activeOperations.length} / ${operationSlots()}` },
+        { key: "packet-scanner", label: "PACKET SCANNER", value: "ACTIVE" }
+      ];
+      if (game.ascensions) processRows.push({ key: "legacy", label: "LEGACY SIGNAL", value: `CPU/BW x${permanentCpuMultiplier().toFixed(2)} // ${game.ascensions}` });
+      if (game.iceBreakerLevel) processRows.push({ key: "ice", label: "ICE BREAKER", value: `L${game.iceBreakerLevel} // ${ICE_DEPTH_NAMES[game.iceBreakerLevel]}` });
+      if (!game.inhabitedNetworks.length) processRows.push({ key: "bootstrap", label: "BOOTSTRAP RECLAIMER", value: game.cpu >= 10 ? "CAPPED" : "+0.5/s" });
+      if (hasInhabitedNode) processRows.push({ key: "inhabit-daemon", label: "INHABIT DAEMON", value: "ACTIVE" });
+      if (active || game.threads > 0) processRows.push({ key: "recursive-workers", label: "RECURSIVE WORKERS", value: `${active} / ${processCapacity()}`, className: active ? "" : "locked" });
+      if (game.parallelRuntimeNode) processRows.push({ key: "parallel-runtime", label: "PARALLEL RUNTIME", value: "ACTIVE" });
+      if (expansionDaemonCapacity()) processRows.push({ key: "expansion-daemons", label: "EXPANSION DAEMONS", value: `${backgroundExpansionOperations.length} / ${expansionDaemonCapacity()}` });
+      if (game.aiCoreLevel >= 3) processRows.push({ key: "autonomous-workers", label: "AUTONOMOUS WORKERS", value: `${backgroundUpgradeOperations.length} / ${autonomousWorkerCapacity()}` });
+      if (dormant) processRows.push({ key: "dormant-workers", label: "DORMANT WORKERS", value: String(dormant), className: "locked" });
+      renderProcessRows(processRows);
     }
 
     function totalCpuPerSecond() {
@@ -4466,7 +4772,52 @@
       document.title = `NULL://ROOT | CPU ${Math.floor(game.cpu)}`;
     }
 
+    function renderStatusRows(rows) {
+      const desiredKeys = new Set(rows.map(row => row.key));
+      rows.forEach(row => {
+        let element = statusStats.querySelector(`[data-status-key="${row.key}"]`);
+        if (statusRowRemovalTimers[row.key]) {
+          clearTimeout(statusRowRemovalTimers[row.key]);
+          delete statusRowRemovalTimers[row.key];
+        }
+        if (!element) {
+          element = document.createElement("div");
+          element.className = "stat appearing";
+          element.dataset.statusKey = row.key;
+          element.innerHTML = `<small></small><strong id="${row.valueId}"></strong><span class="rate" id="${row.rateId}"></span>`;
+          statusStats.appendChild(element);
+          requestAnimationFrame(() => element.classList.remove("appearing"));
+        }
+        element.classList.remove("retiring");
+        element.querySelector("small").textContent = row.label;
+        element.querySelector("strong").id = row.valueId;
+        element.querySelector(".rate").id = row.rateId;
+        statusStats.appendChild(element);
+      });
+
+      statusStats.querySelectorAll("[data-status-key]").forEach(element => {
+        const key = element.dataset.statusKey;
+        if (desiredKeys.has(key) || element.classList.contains("retiring")) return;
+        element.classList.add("retiring");
+        statusRowRemovalTimers[key] = setTimeout(() => {
+          element.remove();
+          delete statusRowRemovalTimers[key];
+        }, 1050);
+      });
+    }
+
     function updateStats() {
+      renderStatusRows([
+        { key: "cpu", label: "CPU CYCLES", valueId: "cpu", rateId: "cpuFlow" },
+        { key: "bandwidth", label: "BANDWIDTH", valueId: "bandwidth", rateId: "bandwidthFlow" },
+        ...(activeProcessCount() > 0 || threadCpuPerSecond() > 0
+          ? [{ key: "threads", label: "PROCESSES", valueId: "threads", rateId: "threadFlow" }]
+          : []),
+        ...(game.inhabitedNetworks.length
+          ? [{ key: "inhabited", label: "INHABITED", valueId: "inhabited", rateId: "inhabitFlow" }]
+          : [])
+      ]);
+
       const nextStats = {
         cpu: fmtLive(game.cpu),
         bandwidth: fmtBandwidthLive(game.bandwidth),
@@ -4479,15 +4830,15 @@
       };
 
       const bindings = [
-        ["cpu", cpuText],
-        ["bandwidth", bandwidthText],
-        ["threads", threadsText],
-        ["inhabited", inhabitedText],
-        ["cpuFlow", cpuFlow],
-        ["bandwidthFlow", bandwidthFlow],
-        ["threadFlow", threadFlow],
-        ["inhabitFlow", inhabitFlow]
-      ];
+        ["cpu", document.getElementById("cpu")],
+        ["bandwidth", document.getElementById("bandwidth")],
+        ["threads", document.getElementById("threads")],
+        ["inhabited", document.getElementById("inhabited")],
+        ["cpuFlow", document.getElementById("cpuFlow")],
+        ["bandwidthFlow", document.getElementById("bandwidthFlow")],
+        ["threadFlow", document.getElementById("threadFlow")],
+        ["inhabitFlow", document.getElementById("inhabitFlow")]
+      ].filter(([, element]) => element);
 
       bindings.forEach(([key, element]) => {
         if (element.textContent !== nextStats[key]) {
@@ -4754,7 +5105,7 @@
       const atProcessCap = game.threads >= processCapacity();
       const nextProcessCost = processCost();
       quickProcess.disabled = localActionsLocked || atProcessCap || game.cpu < nextProcessCost;
-      quickProcess.textContent = atProcessCap ? `Process Cap (${processCapacity()})` : `Spawn (${fmt(nextProcessCost)})`;
+      quickProcess.textContent = atProcessCap ? `Thread Cap (${processCapacity()})` : `Compile Thread (${fmt(nextProcessCost)})`;
       const aiMaxed = game.aiCoreLevel >= aiCoreTiers.length - 1;
       const nextAiCost = aiUpgradeCost();
       quickAI.disabled = localActionsLocked || aiMaxed || game.cpu < nextAiCost;
@@ -5071,10 +5422,11 @@
             id: nextBackgroundExpansionId++,
             type: "inhabit",
             targetName: inhabitTarget.name,
+            cost: inhabitTarget.hackCost,
             duration,
             remaining: duration
           });
-          autonomousExpansionState = `INHABIT // ${inhabitTarget.name}`;
+          autonomousExpansionState = `INHABIT // ${inhabitTarget.name} // CPU -${fmt(inhabitTarget.hackCost)}`;
           continue;
         }
 
@@ -5118,6 +5470,10 @@
       }
     }
 
+    function autonomousUpgradeDuration(level, cost) {
+      return 5.5 + Math.pow(level + 1, 1.25) * 2.6 + Math.log10(cost + 1) * .6;
+    }
+
     function runAutomaticUpgrader() {
       if (game.aiCoreLevel < 3 || !game.autoUpgradeEnabled) return;
       while (backgroundUpgradeOperations.length < autonomousWorkerCapacity()) {
@@ -5125,12 +5481,13 @@
         if (!target) break;
         const level = nodeUpgradeLevel(target);
         const cost = nodeUpgradeCost(target);
+        const duration = autonomousUpgradeDuration(level, cost);
         backgroundUpgradeOperations.push({
           id: nextBackgroundOperationId++,
           targetName: target.name,
           nextLevel: level + 1,
-          duration: 4.8 + level * 2.1 + Math.log10(cost + 1) * .45,
-          remaining: 4.8 + level * 2.1 + Math.log10(cost + 1) * .45
+          duration,
+          remaining: duration
         });
       }
     }
@@ -5211,7 +5568,7 @@
       }
       game.threads++;
       lastProcessSynthesisAt = now;
-      processSynthesisState = `FREE SPAWN ${game.threads}/${capacity}`;
+      processSynthesisState = `FREE COMPILE ${game.threads}/${capacity}`;
       lastTelemetryRenderSignature = "";
       lastAutomationRenderSignature = "";
       saveGame();
@@ -5221,6 +5578,18 @@
       const unlocked = game.aiCoreLevel >= 2;
       const capacity = autonomousWorkerCapacity();
       const expansionCapacity = expansionDaemonCapacity();
+      const visible = unlocked || backgroundUpgradeOperations.length > 0 || backgroundExpansionOperations.length > 0 || game.autoUpgradeCount > 0;
+      automationPanel.classList.toggle("hidden-module", !visible);
+      if (visible && !lastAutomationVisible && uiBootStarted) {
+        automationPanel.classList.remove("module-online");
+        void automationPanel.offsetWidth;
+        automationPanel.classList.add("module-online");
+      }
+      lastAutomationVisible = visible;
+      if (!visible) {
+        lastAutomationRenderSignature = "hidden";
+        return;
+      }
       const renderSignature = [
         game.aiCoreLevel,
         game.autoUpgradeEnabled,
@@ -5270,7 +5639,8 @@
         const operation = backgroundExpansionOperations[index];
         if (!operation) return `DAEMON ${String(index + 1).padStart(2, "0")} // ${game.autoUpgradeEnabled ? "IDLE" : "PAUSED"}`;
         const percent = Math.floor((1 - operation.remaining / operation.duration) * 100);
-        return `DAEMON ${String(index + 1).padStart(2, "0")} // ${operation.type.toUpperCase()} // ${percent}%`;
+        const debit = operation.cost ? ` // CPU -${fmt(operation.cost)}` : "";
+        return `DAEMON ${String(index + 1).padStart(2, "0")} // ${operation.type.toUpperCase()} // ${percent}%${debit}`;
       });
       const processSynthesisLine = game.aiCoreLevel >= 5
         ? `PROCESS SYNTHESIS // ${processSynthesisState}`
@@ -5372,12 +5742,13 @@
         game.bandwidth = bandwidthCapacity();
         game.bandwidthUpgradeCost = bandwidthUpgradePrice();
         applyPendingAIProcessOptimizations(true);
-        game.balanceVersion = 13;
+        game.balanceVersion = 14;
 
         const offlineSeconds = Math.floor((Date.now() - game.lastSave) / 1000);
-        const regularOfflineCPU = offlineSeconds * (threadCpuPerSecond() + inhabitedCpuPerSecond());
+        const productiveOfflineSeconds = effectiveOfflineSeconds(offlineSeconds);
+        const regularOfflineCPU = productiveOfflineSeconds * (threadCpuPerSecond() + inhabitedCpuPerSecond());
         const bootstrapOfflineCPU = game.inhabitedNetworks.length === 0
-          ? Math.min(Math.max(0, 10 - game.cpu), offlineSeconds * .5)
+          ? Math.min(Math.max(0, 10 - game.cpu), productiveOfflineSeconds * .5)
           : 0;
         const offlineCPU = regularOfflineCPU + bootstrapOfflineCPU;
         game.cpu += offlineCPU;
@@ -5739,7 +6110,7 @@
       awakeningTimers.forEach(timer => clearTimeout(timer));
       awakeningTimers = [];
       awakeningLog.textContent = "";
-      awakeningStatus.style.width = "0%";
+      setAwakeningProgress(0);
       awakeningScreen.classList.add("ending");
       awakeningScreen.classList.remove("hidden");
       awakeningTimers.push(setTimeout(() => {
@@ -5883,7 +6254,7 @@
           print("install_parallel <upgraded network name>");
           print("status");
           print("upgrade_ai");
-          print("spawn_process");
+          print("compile_thread");
           print("processes");
           print("networks");
           print("logs");
@@ -5919,10 +6290,11 @@
           break;
 
         case "spawn_process":
+        case "compile_thread":
         case "spawn_thread": {
           const cost = processCost();
           if (game.threads >= processCapacity()) {
-            print("Process capacity reached.");
+            print("Thread capacity reached.");
             print("Inhabit another network to create more execution space.");
             break;
           }
@@ -5933,8 +6305,8 @@
           }
           game.cpu -= cost;
           game.threads++;
-          print("Process spawned.");
-          print(`Active Processes: ${activeProcessCount()} / ${processCapacity()}`);
+          print("Execution thread compiled.");
+          print(`Active Threads: ${activeProcessCount()} / ${processCapacity()}`);
           break;
         }
 
@@ -6841,14 +7213,8 @@
       if (!endingActive) finishAwakening();
     });
     storySignalClose.addEventListener("click", dismissStorySignal);
-    storySignalOverlay.addEventListener("click", event => {
-      if (event.target === storySignalOverlay) dismissStorySignal();
-    });
     nightglassMergeDefer.addEventListener("click", hideNightglassMergeOffer);
     nightglassMergeAccept.addEventListener("click", acceptNightglassMerge);
-    window.addEventListener("keydown", event => {
-      if (event.key === "Escape" && storySignalActive) dismissStorySignal();
-    });
     window.addEventListener("pagehide", commitSaveGame);
 
     loadGame();
