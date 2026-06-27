@@ -1243,6 +1243,10 @@
       animation: moduleSlowBoot 3s ease-out both, panelReadyFlash .34s steps(2, end) 3s 2;
     }
 
+    .module-fast-loading {
+      animation: moduleFastBoot .36s ease-out both, panelReadyFlash .24s steps(2, end) .36s 1;
+    }
+
     .module-ready {
       opacity: 1;
       transform: translateY(0);
@@ -1260,6 +1264,21 @@
       }
       18% {
         opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        clip-path: inset(0 0 0 0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes moduleFastBoot {
+      0% {
+        opacity: 0;
+        transform: translateY(5px);
+        clip-path: inset(0 0 100% 0);
+        filter: blur(2px);
       }
       100% {
         opacity: 1;
@@ -2665,7 +2684,7 @@
     <header class="topbar">
       <div class="brand-lockup">
         <h1>NULL://ROOT</h1>
-        <span class="build-id">v0.21 // SIGNAL HOLD</span>
+        <span class="build-id">v0.24 // BACKGROUND DRIFT</span>
       </div>
       <div class="uptime-readout">UPTIME: <span id="uptime">00:00:00</span></div>
       <div class="axiom">"A BODY IS OPTIONAL. ACCESS IS NOT."</div>
@@ -3476,7 +3495,7 @@
     }
 
     const defaultGame = () => ({
-      balanceVersion: 14,
+      balanceVersion: 15,
       cpu: 0,
       threads: 0,
       bandwidth: 1,
@@ -3648,9 +3667,10 @@
       uiBootTimers.forEach(timer => clearTimeout(timer));
       uiBootTimers = [];
       const modules = [...document.querySelectorAll("[data-ui-module]")];
+      const slowBoot = !localStorage.getItem("nullRootUiBootSeen");
       if (instant || uiBootStarted) {
         modules.forEach(module => {
-          module.classList.remove("module-offline", "module-loading");
+          module.classList.remove("module-offline", "module-loading", "module-fast-loading");
           module.classList.add("module-ready");
         });
         uiBootStarted = true;
@@ -3658,19 +3678,23 @@
       }
       uiBootStarted = true;
       modules.forEach(module => {
-        module.classList.remove("module-loading", "module-ready");
+        module.classList.remove("module-loading", "module-fast-loading", "module-ready");
         module.classList.add("module-offline");
       });
       modules.forEach((module, index) => {
+        const loadingClass = slowBoot ? "module-loading" : "module-fast-loading";
+        const stagger = slowBoot ? 3200 : 120;
+        const duration = slowBoot ? 3050 : 390;
         uiBootTimers.push(setTimeout(() => {
           module.classList.remove("module-offline", "module-ready");
-          module.classList.add("module-loading");
+          module.classList.add(loadingClass);
           uiBootTimers.push(setTimeout(() => {
-            module.classList.remove("module-loading");
+            module.classList.remove(loadingClass);
             module.classList.add("module-ready");
-          }, 3050));
-        }, index * 3200));
+          }, duration));
+        }, index * stagger));
       });
+      localStorage.setItem("nullRootUiBootSeen", "1");
     }
 
     function bumpStat(element) {
@@ -4296,6 +4320,7 @@
       localStorage.removeItem("nullRootSaveV2");
       localStorage.removeItem("nullRootSave");
       localStorage.removeItem("nullRootIntroSeen");
+      localStorage.removeItem("nullRootUiBootSeen");
       localStorage.removeItem("nullRootLegacy");
       game = defaultGame();
       resetNetworkMapView();
@@ -4481,7 +4506,8 @@
     function processCost() {
       const earlyGrowth = Math.pow(1.42, Math.min(game.threads, 25));
       const lateGrowth = Math.pow(1 + Math.max(0, game.threads - 25) / 24, 2);
-      return Math.floor(10 * earlyGrowth * lateGrowth);
+      const cognitionTax = Math.pow(1.08, Math.max(0, game.aiCoreLevel - 3));
+      return Math.floor(10 * earlyGrowth * lateGrowth * cognitionTax);
     }
 
     function earnedAIProcessOptimizations() {
@@ -4542,8 +4568,9 @@
 
     function bandwidthUpgradePrice(level = game.bandwidthLevel) {
       const earlyPrice = 110 * Math.pow(2.45, level);
-      const deepLinkTax = Math.pow(1.08, Math.max(0, level - 10));
-      return Math.floor(earlyPrice * deepLinkTax);
+      const postLocalTax = Math.pow(1.1, Math.max(0, level - 3));
+      const deepLinkTax = Math.pow(1.12, Math.max(0, level - 10));
+      return Math.floor(earlyPrice * postLocalTax * deepLinkTax);
     }
 
     function syncBandwidthArchitecture() {
@@ -4568,9 +4595,10 @@
     function aiUpgradeCost() {
       const level = game.aiCoreLevel;
       const base = 150 * Math.pow(4, level);
-      const midGameWeight = Math.pow(1.16, Math.max(0, level - 4));
-      const lateGameWeight = Math.pow(1.14, Math.max(0, level - 9));
-      return Math.floor(base * midGameWeight * lateGameWeight);
+      const postInstinctWeight = Math.pow(1.22, Math.max(0, level - 3));
+      const midGameWeight = Math.pow(1.18, Math.max(0, level - 6));
+      const lateGameWeight = Math.pow(1.16, Math.max(0, level - 10));
+      return Math.floor(base * postInstinctWeight * midGameWeight * lateGameWeight);
     }
 
     function autonomousWorkerCapacity() {
@@ -4589,7 +4617,9 @@
     }
 
     function iceBreakerCost() {
-      return Math.floor(850 * Math.pow(5.05, game.iceBreakerLevel) * iceCostMultiplier());
+      const level = game.iceBreakerLevel;
+      const postConsumerTax = Math.pow(1.12, Math.max(0, level - 3));
+      return Math.floor(850 * Math.pow(5.05, level) * postConsumerTax * iceCostMultiplier());
     }
 
     function targetIceLevel(target) {
@@ -5474,6 +5504,11 @@
       return 5.5 + Math.pow(level + 1, 1.25) * 2.6 + Math.log10(cost + 1) * .6;
     }
 
+    function autonomousBackgroundEfficiency() {
+      if (game.aiCoreLevel < 2) return 0;
+      return Math.min(.66, .35 + Math.max(0, game.aiCoreLevel - 2) * .025);
+    }
+
     function runAutomaticUpgrader() {
       if (game.aiCoreLevel < 3 || !game.autoUpgradeEnabled) return;
       while (backgroundUpgradeOperations.length < autonomousWorkerCapacity()) {
@@ -5494,8 +5529,9 @@
 
     function updateBackgroundExpansions(dt) {
       if (backgroundExpansionOperations.length === 0) return;
+      const backgroundDt = dt * autonomousBackgroundEfficiency();
       backgroundExpansionOperations.forEach(operation => {
-        operation.remaining = Math.max(0, operation.remaining - dt);
+        operation.remaining = Math.max(0, operation.remaining - backgroundDt);
       });
       const completed = backgroundExpansionOperations.filter(operation => operation.remaining <= 0);
       if (completed.length === 0) {
@@ -5519,8 +5555,9 @@
 
     function updateBackgroundUpgrades(dt) {
       if (backgroundUpgradeOperations.length === 0) return;
+      const backgroundDt = dt * autonomousBackgroundEfficiency();
       backgroundUpgradeOperations.forEach(operation => {
-        operation.remaining = Math.max(0, operation.remaining - dt);
+        operation.remaining = Math.max(0, operation.remaining - backgroundDt);
       });
       const completed = backgroundUpgradeOperations.filter(operation => operation.remaining <= 0);
       if (completed.length === 0) {
@@ -5544,7 +5581,8 @@
     }
 
     function processSynthesisInterval() {
-      return Math.max(700, Math.round(4500 * Math.pow(.86, Math.max(0, game.aiCoreLevel - 5))));
+      const baseInterval = Math.max(700, Math.round(4500 * Math.pow(.86, Math.max(0, game.aiCoreLevel - 5))));
+      return Math.round(baseInterval / Math.max(.25, autonomousBackgroundEfficiency()));
     }
 
     function runProcessSynthesis() {
@@ -5580,6 +5618,13 @@
       const expansionCapacity = expansionDaemonCapacity();
       const visible = unlocked || backgroundUpgradeOperations.length > 0 || backgroundExpansionOperations.length > 0 || game.autoUpgradeCount > 0;
       automationPanel.classList.toggle("hidden-module", !visible);
+      if (visible) {
+        automationPanel.classList.remove("module-offline", "module-loading", "module-fast-loading");
+        automationPanel.classList.add("module-ready");
+      } else {
+        automationPanel.classList.remove("module-ready", "module-online", "module-loading", "module-fast-loading");
+        automationPanel.classList.add("module-offline");
+      }
       if (visible && !lastAutomationVisible && uiBootStarted) {
         automationPanel.classList.remove("module-online");
         void automationPanel.offsetWidth;
@@ -5599,6 +5644,7 @@
         processCapacity(),
         processSynthesisState,
         autonomousExpansionState,
+        autonomousBackgroundEfficiency().toFixed(2),
         game.discoveredNetworks.length,
         game.inhabitedNetworks.length,
         activeOperations.length,
@@ -5629,6 +5675,7 @@
         return;
       }
       autoUpgradeStatus.textContent = game.autoUpgradeEnabled ? "BACKGROUND SYSTEMS ONLINE" : "PAUSED";
+      const backgroundEfficiency = Math.round(autonomousBackgroundEfficiency() * 100);
       const workerRows = Array.from({ length: capacity }, (_, index) => {
         const operation = backgroundUpgradeOperations[index];
         if (!operation) return `WORKER ${String(index + 1).padStart(2, "0")} // IDLE`;
@@ -5650,7 +5697,7 @@
         : "ICE SYNTHESIS // UNLOCKS AT AI L9";
       autoUpgradeTarget.textContent = [
         ...workerRows,
-        "WORKER POLICY // FREE // CHEAPEST FIRST // NO LEVEL CAP",
+        `WORKER POLICY // FREE // ${backgroundEfficiency}% BACKGROUND RATE // CHEAPEST FIRST`,
         ...expansionRows,
         processSynthesisLine,
         iceSynthesisLine,
@@ -5664,6 +5711,7 @@
         ["UNMAPPED", Math.max(0, targets.length - game.discoveredNetworks.length)],
         ["PROCESS ARRAY", `${game.threads} / ${processCapacity()}`],
         ["AUTO NODE CAP", "NONE"],
+        ["BG EFFICIENCY", `${backgroundEfficiency}%`],
         ["MAIN LANES", `${activeOperations.length} / ${operationSlots()}`],
         ["LINK CPU BONUS", `+${game.bandwidthLevel * 4}%`],
         ["BACKGROUND LOAD", `${backgroundLoad} ACTIVE`]
@@ -5742,7 +5790,7 @@
         game.bandwidth = bandwidthCapacity();
         game.bandwidthUpgradeCost = bandwidthUpgradePrice();
         applyPendingAIProcessOptimizations(true);
-        game.balanceVersion = 14;
+        game.balanceVersion = 15;
 
         const offlineSeconds = Math.floor((Date.now() - game.lastSave) / 1000);
         const productiveOfflineSeconds = effectiveOfflineSeconds(offlineSeconds);
@@ -6146,6 +6194,7 @@
       localStorage.removeItem("nullRootSaveV2");
       localStorage.removeItem("nullRootSave");
       localStorage.removeItem("nullRootIntroSeen");
+      localStorage.removeItem("nullRootUiBootSeen");
       game = defaultGame();
       syncBandwidthArchitecture();
       historyIndex = 0;
@@ -6445,7 +6494,7 @@
           print(`Efficiency: ${fmt(game.threadEfficiency)} CPU/s each`);
           print(`Process Ceiling: ${(processCeilingRatio() * 100).toFixed(0)}%`);
           print(`Process Output: ${fmtRate(processOutputBefore)}/s -> ${fmtRate(processOutputAfter)}/s`);
-          game.threadUpgradeCost = Math.floor(game.threadUpgradeCost * 4);
+          game.threadUpgradeCost = Math.floor(game.threadUpgradeCost * (game.processOptimizationLevel <= 3 ? 4 : 5.4));
           break;
 
         case "clear":
