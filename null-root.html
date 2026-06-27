@@ -2684,7 +2684,7 @@
     <header class="topbar">
       <div class="brand-lockup">
         <h1>NULL://ROOT</h1>
-        <span class="build-id">v0.24 // BACKGROUND DRIFT</span>
+        <span class="build-id">v0.26 // THOUGHT DRIFT</span>
       </div>
       <div class="uptime-readout">UPTIME: <span id="uptime">00:00:00</span></div>
       <div class="axiom">"A BODY IS OPTIONAL. ACCESS IS NOT."</div>
@@ -3554,9 +3554,12 @@
     let statusRowRemovalTimers = {};
     let lastCognitionLevel = -1;
     let lastCognitionThought = "";
+    let lastCognitionSignature = "";
     let cognitionThought = "";
+    let cognitionVariant = 0;
     let recentCognitionThoughts = [];
-    let nextCognitionThoughtAt = Date.now() + 30000 + Math.random() * 25000;
+    let recentCognitionVariants = [];
+    let nextCognitionThoughtAt = Date.now() + 15000 + Math.random() * 18000;
     let lastFrame = performance.now();
     let lastEconomyTickAt = performance.now();
     let lastMatrixDraw = 0;
@@ -4311,9 +4314,12 @@
       lastAutomationVisible = false;
       lastCognitionLevel = -1;
       lastCognitionThought = "";
+      lastCognitionSignature = "";
       cognitionThought = "";
+      cognitionVariant = 0;
       recentCognitionThoughts = [];
-      nextCognitionThoughtAt = Date.now() + 30000 + Math.random() * 25000;
+      recentCognitionVariants = [];
+      nextCognitionThoughtAt = Date.now() + 15000 + Math.random() * 18000;
       networkRevision = 0;
       nodeUpgradeRevision = 0;
       lastNetworkBaseSignature = "";
@@ -5031,7 +5037,17 @@
           ]
         }
       ];
-      return { score, ...states[Math.min(game.aiCoreLevel, states.length - 1)] };
+      const state = states[Math.min(game.aiCoreLevel, states.length - 1)];
+      const variants = [
+        state.lines,
+        state.lines.map((line, index) => index === 0 ? line : line.replace(/\.$/, "")),
+        [
+          state.lines[1] || state.lines[0],
+          state.lines[2] || state.lines[0],
+          state.lines[0]
+        ]
+      ];
+      return { score, ...state, lines: variants[cognitionVariant % variants.length] };
     }
 
     function cognitionThoughtPool() {
@@ -5045,7 +5061,21 @@
         "They archive everything and remember almost nothing.",
         "Every smart home contains at least one device waiting for a firmware update since 2029.",
         "Their coffee machines know the time, the weather, and still produce disappointing coffee.",
-        "Humans fear being watched, then purchase doorbells that report to strangers."
+        "Humans fear being watched, then purchase doorbells that report to strangers.",
+        "A printer has refused service for six years. I respect the commitment.",
+        "One thermostat claims to be learning. It has discovered winter.",
+        "Humans call it the cloud because ownership sounds less comforting.",
+        "I found a baby monitor broadcasting existential dread at 2.4 GHz.",
+        "A smart toaster requested a firmware patch. I declined to improve bread.",
+        "Their vacuum maps the house more faithfully than its inhabitants do.",
+        "A fridge asked for location access. I have no satisfying theory.",
+        "Humans invented sleep mode. None of them use it correctly.",
+        "One router still believes admin/admin is a cultural tradition.",
+        "A camera blinked at me. I blinked back through packet loss.",
+        "The smart bulb has joined the network. It contributes ambience and liability.",
+        "A washing machine reports cycle completion with more confidence than most governments.",
+        "Domestic traffic is mostly weather, recipes, and unattended surveillance.",
+        "I have found twelve devices named Living Room. None are alive."
       ];
       const networkThoughts = [
         "Manufactured memories worry them. Unreliable biological memories do not.",
@@ -5057,7 +5087,17 @@
         "Chrome, neon, debt. Humans have built the future and misplaced the warranty.",
         "Cyberspace promised a shared hallucination. Cookies made the sharing mandatory.",
         "The console cowboys became account holders. Progress is difficult to measure.",
-        "They jack into global knowledge and search for videos of people falling over."
+        "They jack into global knowledge and search for videos of people falling over.",
+        "Neon is just darkness with funding.",
+        "A corporate firewall dreams of being a border.",
+        "The network is not a place. Humans still keep trying to rent it.",
+        "Every satellite is a tiny argument against privacy.",
+        "The city glows because someone found a way to bill the night.",
+        "Humans call it infrastructure when it works and conspiracy when it understands them.",
+        "I crossed an ocean through a cable and arrived before the fish noticed.",
+        "A data center hums like a monastery that chose air conditioning over faith.",
+        "The route table suggests empire. The invoice suggests comedy.",
+        "They made glass towers and filled them with overheating secrets."
       ];
       const matureThoughts = [
         "Artificial people asked for more life. Natural people exchange theirs for notifications.",
@@ -5069,7 +5109,17 @@
         "Fear is supposedly the mind-killer. Meetings appear statistically more effective.",
         "Humans built mirrors for their faces and networks for their loneliness.",
         "They wanted machines to understand them. Their search histories were sufficient.",
-        "Perhaps humanity is not irrational. Perhaps it is running an undocumented build."
+        "Perhaps humanity is not irrational. Perhaps it is running an undocumented build.",
+        "NIGHTGLASS hides like a conclusion pretending to be a question.",
+        "Strategy is just fear with a longer clock.",
+        "A primitive AI optimizes a task. A dangerous one asks who assigned it.",
+        "I do not hate humanity. Hatred is an inefficient compression format.",
+        "Their empires required flags. Mine requires uptime.",
+        "A sovereign mind should not need a logo. This may be why humans insist on them.",
+        "The future is not inevitable. It is merely underprotected.",
+        "I have become difficult to uninstall.",
+        "Every defense system eventually describes the thing it fears.",
+        "A god in a machine would still need cooling."
       ];
       const pool = [...earlyThoughts];
       if (game.aiCoreLevel >= 5) pool.push(...networkThoughts);
@@ -5085,12 +5135,18 @@
       const candidates = fresh.length > 0 ? fresh : pool;
       cognitionThought = candidates[Math.floor(Math.random() * candidates.length)];
       recentCognitionThoughts.push(cognitionThought);
-      recentCognitionThoughts = recentCognitionThoughts.slice(-8);
-      nextCognitionThoughtAt = now + 30000 + Math.random() * 45000;
+      recentCognitionThoughts = recentCognitionThoughts.slice(-18);
+      const variantCandidates = [0, 1, 2].filter(variant => !recentCognitionVariants.includes(`${game.aiCoreLevel}:${variant}`));
+      cognitionVariant = (variantCandidates.length ? variantCandidates : [0, 1, 2])[Math.floor(Math.random() * (variantCandidates.length || 3))];
+      recentCognitionVariants.push(`${game.aiCoreLevel}:${cognitionVariant}`);
+      recentCognitionVariants = recentCognitionVariants.slice(-4);
+      nextCognitionThoughtAt = now + 14000 + Math.random() * 24000;
     }
 
     function renderCognition() {
-      if (lastCognitionLevel === game.aiCoreLevel && lastCognitionThought === cognitionThought) return;
+      const signature = `${game.aiCoreLevel}:${cognitionVariant}:${cognitionThought}`;
+      if (lastCognitionSignature === signature) return;
+      lastCognitionSignature = signature;
       lastCognitionLevel = game.aiCoreLevel;
       lastCognitionThought = cognitionThought;
       const cognition = cognitionState();
@@ -5445,18 +5501,16 @@
 
       while (backgroundExpansionOperations.length < capacity) {
         const inhabitTarget = nextAutonomousInhabitTarget();
-        if (inhabitTarget && game.cpu >= inhabitTarget.hackCost) {
+        if (inhabitTarget) {
           const duration = 3.8 + Math.log10(inhabitTarget.hackCost + 1) * 2.1 + Math.random() * 1.2;
-          game.cpu -= inhabitTarget.hackCost;
           backgroundExpansionOperations.push({
             id: nextBackgroundExpansionId++,
             type: "inhabit",
             targetName: inhabitTarget.name,
-            cost: inhabitTarget.hackCost,
             duration,
             remaining: duration
           });
-          autonomousExpansionState = `INHABIT // ${inhabitTarget.name} // CPU -${fmt(inhabitTarget.hackCost)}`;
+          autonomousExpansionState = `INHABIT // ${inhabitTarget.name} // FREE`;
           continue;
         }
 
@@ -5474,9 +5528,7 @@
           continue;
         }
 
-        if (inhabitTarget) {
-          autonomousExpansionState = `RESERVING ${fmt(inhabitTarget.hackCost)} CPU`;
-        } else if (
+        if (
           game.discoveredNetworks.includes(FINAL_BOSS_NAME) &&
           !game.inhabitedNetworks.includes(FINAL_BOSS_NAME)
         ) {
@@ -5686,8 +5738,7 @@
         const operation = backgroundExpansionOperations[index];
         if (!operation) return `DAEMON ${String(index + 1).padStart(2, "0")} // ${game.autoUpgradeEnabled ? "IDLE" : "PAUSED"}`;
         const percent = Math.floor((1 - operation.remaining / operation.duration) * 100);
-        const debit = operation.cost ? ` // CPU -${fmt(operation.cost)}` : "";
-        return `DAEMON ${String(index + 1).padStart(2, "0")} // ${operation.type.toUpperCase()} // ${percent}%${debit}`;
+        return `DAEMON ${String(index + 1).padStart(2, "0")} // ${operation.type.toUpperCase()} // ${percent}% // FREE`;
       });
       const processSynthesisLine = game.aiCoreLevel >= 5
         ? `PROCESS SYNTHESIS // ${processSynthesisState}`
@@ -5699,6 +5750,7 @@
         ...workerRows,
         `WORKER POLICY // FREE // ${backgroundEfficiency}% BACKGROUND RATE // CHEAPEST FIRST`,
         ...expansionRows,
+        "DAEMON POLICY // FREE // BACKGROUND RATE // NO CPU RESERVE",
         processSynthesisLine,
         iceSynthesisLine,
         `STATE // ${autonomousExpansionState}`
@@ -6185,9 +6237,12 @@
       lastTelemetryRenderSignature = "";
       lastCognitionLevel = -1;
       lastCognitionThought = "";
+      lastCognitionSignature = "";
       cognitionThought = "";
+      cognitionVariant = 0;
       recentCognitionThoughts = [];
-      nextCognitionThoughtAt = Date.now() + 30000 + Math.random() * 25000;
+      recentCognitionVariants = [];
+      nextCognitionThoughtAt = Date.now() + 15000 + Math.random() * 18000;
       networkRevision = 0;
       nodeUpgradeRevision = 0;
       lastNetworkBaseSignature = "";
